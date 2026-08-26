@@ -1,0 +1,8 @@
+pandas>=2.0
+SQLAlchemy>=2.0
+python-dotenv>=1.0
+pytest>=8.0
+
+# Only needed if you load into Postgres / Neon instead of local SQLite.
+# Uncomment before deploying:
+# psycopg[binary]>=3.1

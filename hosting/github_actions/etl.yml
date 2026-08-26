@@ -1,0 +1,58 @@
+# ETL Pipeline workflow.
+#
+# IMPORTANT: in your real repo this file must live at  .github/workflows/etl.yml
+# It will NOT run from anywhere else. The copy here under hosting/ is just the template.
+#
+# What it does: on a schedule (and on demand) it spins up a fresh Ubuntu box, installs
+# your Python deps, and runs the pipeline so it loads into your Neon database.
+
+name: ETL Pipeline
+
+on:
+  # Lets you trigger it by hand from the Actions tab (Run workflow button).
+  # Always test with this before trusting the schedule.
+  workflow_dispatch:
+
+  # Runs on a schedule. This cron is "every day at 06:00 UTC".
+  # Format is: minute hour day-of-month month day-of-week.
+  # UTC only — there is no local timezone here. 06:00 UTC is ~01:00 US Eastern, ~11:30 IST.
+  # Use https://crontab.guru to build a different time. e.g. hourly: "0 * * * *".
+  schedule:
+    - cron: "0 6 * * *"
+
+jobs:
+  run-etl:
+    runs-on: ubuntu-latest
+
+    # DB_URL comes from a repository Secret, NOT from a committed .env (you don't commit .env).
+    # Set it at: repo Settings > Secrets and variables > Actions > New repository secret.
+    # The secret name must be exactly DB_URL to match the line below.
+    env:
+      DB_URL: ${{ secrets.DB_URL }}
+
+    steps:
+      # 1. Pull your code onto the runner.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # 2. Install Python. Match the version your project uses.
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # 3. Install dependencies. Everything the pipeline needs must be in requirements.txt,
+      #    including the Postgres driver (psycopg[binary] or psycopg2-binary). If a package
+      #    isn't listed here it won't exist on the runner, even if it's on your laptop.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4. Run the pipeline.
+      #    Change this line to whatever your build actually uses. Common options:
+      #      python run_pipeline.py
+      #      python -m sales_etl
+      #    Because DB_URL is set in env above, the same code writes to Neon instead of SQLite.
+      - name: Run the ETL pipeline
+        run: python run_pipeline.py
