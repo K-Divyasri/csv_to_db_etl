@@ -19,8 +19,8 @@ thing that changes in your code between "local" and "hosted" is one environment 
 `DB_URL`. Same pipeline, different destination. That's the whole trick.
 
 A note on the entry point before we start: this guide writes `python run_pipeline.py`, but
-your build in `../build_from_scratch` might use `python -m sales_etl` instead. They do the
-same thing. Open that folder, see which one actually runs, and use that command everywhere
+your build in this repo might use `python -m sales_etl` instead. They do the
+same thing. Look at the repo root, see which one actually runs, and use that command everywhere
 below. Don't just paste mine and wonder why nothing happens.
 
 ---
@@ -42,7 +42,7 @@ git config --global user.email "mathuransada@gmail.com"
 ### 1b. The .gitignore — read this part, it's the one that bites people
 
 Your repo must have a `.gitignore` file before your first commit. It's a plain text list of
-things Git should pretend don't exist. The build folder already ships one; make sure it
+things Git should pretend don't exist. The repo already ships one; make sure it
 contains at least these lines:
 
 ```
@@ -72,7 +72,7 @@ and fix that before committing.
 
 ### 1c. Initialize, stage, commit
 
-From inside the project folder you're going to push (the polished one, `build_from_scratch`):
+From inside the project folder you're going to push (the repo root):
 
 ```powershell
 git init
